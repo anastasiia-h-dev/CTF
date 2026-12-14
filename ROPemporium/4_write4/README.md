@@ -1,4 +1,4 @@
-##Walkthrough##
+# Walkthrough
 
 We are given a binary that asks for user input and exits after it gets it:
 ```
@@ -20,7 +20,7 @@ write4: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked,
 
 The hints, that are located on ROPemporim page for this challenge, are telling us, that we have to build ROP chain which will execute function _print_file()_ with argument _flag.txt_.
 The first thing I did is analysis in Ghidra, but all the functions are probably imported at runtime, so static analysis didn't give me any useful information about what functions are called, when and where. I only could see that main() is calling pwnme().
-The next step was __gdb__. I ran the program, looked what function are present after the program is loaded with __info functions__ and looked for the address of _print_file():
+The next step was __gdb__. I ran the program, looked what function are present after the program is loaded with __info functions__ but that wasn't very useful to me. I knew that I have to pass address of the string as the first (and only) argument to the _print_file()_.
 
 According to the x86_64 calling convention the arguments are passed to the registers in that order:
 ```
@@ -83,7 +83,7 @@ And the last step is to load argument into rdi and call _print_file()_. Luckily,
 ─$ ROPgadget --binary write4 | grep "pop rdi"
 0x0000000000400693 : pop rdi ; ret
 ```
-So just have to place address with the string higher on the stack.
+So we just have to place address with the string higher on the stack.
 
 After all that we can sketch the rough layout of the stack after buffer overflow:
 ![alt text](https://github.com/anastasiia-h-dev/CTF/blob/main/ROPemporium/4_write4/layout1.jpeg?raw=true)
@@ -96,7 +96,7 @@ print_file() address can be found in ghidra (it was useful at last):
 ![alt text](https://github.com/anastasiia-h-dev/CTF/blob/main/ROPemporium/4_write4/ghidra.jpeg?raw=true)
 
 
-Offset was found by experimenting with the length of input and checking value at rsp (I've done it in gdb):
+Offset was found by experimenting with the length of input and checking value at the address pointed by rsp (I've done it in gdb):
 ```
 (gdb) r
 [...]
