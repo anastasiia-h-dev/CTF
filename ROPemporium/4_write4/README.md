@@ -89,7 +89,7 @@ nth paddr        size vaddr       vsize perm flags type        name
  So we just have to place address with the string higher on the stack.
 
  After all that we can sketch the rough layout of the stack after buffer overflow:
-![alt text](https://github.com/anastasiia-h-dev/CTF/blob/main/ROPemporium/4_write4/layout1.jpeg?raw=true)
+![alt text](https://github.com/anastasiia-h-dev/CTF/blob/main/ROPemporium/4_write4/layout1.jpeg)
 
 
  All we have to do know is to find address of print_file(), find the offset at which we can overwrite rsp and write the code that will automate exploitation.
